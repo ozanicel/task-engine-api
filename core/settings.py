@@ -24,7 +24,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = config('SECRET_KEY')
 DEBUG = config('DEBUG', default=False, cast=bool)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in config('ALLOWED_HOSTS', default='localhost,127.0.0.1').split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -209,9 +213,19 @@ MAILERS = {
     }
 }
 
+
 CORS_ALLOWED_ORIGINS = [
+    default_origins = [
     "http://127.0.0.1:5500",
     "http://localhost:5500",
-    "http://localhost:5173"
-    
+    "http://localhost:5173",
+]
+
+env_origins = [
+    origin.strip().rstrip("/")
+    for origin in config("CORS_ALLOWED_ORIGINS", default="").split(",")
+    if origin.strip()
+]
+
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(default_origins + env_origins))
 ]

@@ -151,9 +151,6 @@ class UserProfileView(generics.RetrieveUpdateAPIView):
         return super().put(request, *args, **kwargs)
 
 
-
-
-
 class VerifyOTPView(APIView):
     permission_classes = [AllowAny]
 
@@ -209,10 +206,24 @@ def send_friend_request(request):
     if receiver == request.user:
         return Response({"error": "Kendine arkadaşlik isteği atamazsin."}, status=status.HTTP_400_BAD_REQUEST)
 
-    if Friendship.objects.filter(sender=request.user, receiver=receiver).exists():
-        return Response({"error": "Bu kullaniciya zaten arkadaşlik isteği gönderdiniz."}, status=status.HTTP_400_BAD_REQUEST)
+    existing = Friendship.objects.filter(sender=request.user, receiver=receiver).first()
 
-    Friendship.objects.create(sender=request.user, receiver=receiver)
+    if existing:
+        if existing.status == 'accepted':
+            return Response(
+                {"error": "Bu kullanici zaten arkadaşiniz."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        if existing.status == 'pending':
+            return Response(
+                {"error": "Bu kullaniciya zaten bekleyen bir arkadaşlik isteği gönderdiniz."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        # Daha önce reddedilmişse ('rejected') kaydı yeniden 'pending' yapıyoruz
+        existing.status = 'pending'
+        existing.save()
+    else:
+        Friendship.objects.create(sender=request.user, receiver=receiver)
 
     Notification.objects.create(
         recipient=receiver,
@@ -357,7 +368,7 @@ class TaskUpdateProposalViewSet(viewsets.ModelViewSet):
             proposal.save()
 
             Notification.objects.create(
-                recipent=proposal.proposed_by,
+                recipient=proposal.proposed_by,
                 actor=request.user,
                 notification_type='task_proposal_rejected',
                 title='Görev Güncelleme Teklifi Reddedildi',
