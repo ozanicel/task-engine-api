@@ -214,8 +214,7 @@ MAILERS = {
 }
 
 
-CORS_ALLOWED_ORIGINS = [
-    default_origins = [
+default_origins = [
     "http://127.0.0.1:5500",
     "http://localhost:5500",
     "http://localhost:5173",
@@ -228,4 +227,3 @@ env_origins = [
 ]
 
 CORS_ALLOWED_ORIGINS = list(dict.fromkeys(default_origins + env_origins))
-]
