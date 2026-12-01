@@ -200,19 +200,29 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 
 
-MAILERS = {
-    "default": {
-        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
-        "OPTIONS": {
-            "host": "smtp.gmail.com",
-            "port": 587,
-            "use_tls": True,
-            "username": config('EMAIL_USER'),
-            "password": config('EMAIL_PASSWORD'),
-        },
-    }
-}
+# MAILERS = {
+#     "default": {
+#         "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+#         "OPTIONS": {
+#             "host": "smtp.gmail.com",
+#             "port": 587,
+#             "use_tls": True,
+#             "username": config('EMAIL_USER'),
+#             "password": config('EMAIL_PASSWORD'),
+#         },
+#     }
+# }
 
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+
+EMAIL_HOST_USER = config('EMAIL_USER')
+EMAIL_HOST_PASSWORD = config('EMAIL_PASSWORD')
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 default_origins = [
     "http://127.0.0.1:5500",
