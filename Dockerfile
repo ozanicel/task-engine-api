@@ -21,4 +21,4 @@ COPY . .
 EXPOSE 8000
 
 # 7. Konteyner ayağa kalktığında çalışacak komut (Migration ve sunucu başlatma)
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["sh", "-c", "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"]
