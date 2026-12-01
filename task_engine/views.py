@@ -31,6 +31,10 @@ from rest_framework.decorators import action
 
 from rest_framework.exceptions import PermissionDenied
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 
 class CategoryViewSet(viewsets.ModelViewSet):
@@ -85,6 +89,37 @@ class TaskViewSet(viewsets.ModelViewSet):
             raise PermissionDenied("Bu görevi doğrudan güncelleyemezsiniz, teklif (proposal) göndermelisiniz.")
         serializer.save()
 
+# class RegisterView(generics.CreateAPIView):
+#     queryset = User.objects.all()
+#     serializer_class = RegisterSerializer
+#     permission_classes = [AllowAny]
+
+#     def create(self, request, *args, **kwargs):
+#         username = request.data.get("username")
+#         email = request.data.get("email")
+
+#         # Aynı e-posta veya kullanıcı adı ile daha önce açılmış pasif hesapları bul ve tamamen sil
+#         User.objects.filter(email=email, is_active=False).delete()
+#         User.objects.filter(username=username, is_active=False).delete()
+
+#         # Eğer hala aktif (zaten onaylanmış) bir kullanıcı varsa hata döndür
+#         if User.objects.filter(email=email, is_active=True).exists() or User.objects.filter(username=username, is_active=True).exists():
+#             return Response(
+#                 {"error": "Bu kullanici adi veya e-posta zaten kullanimda ve aktif."},
+#                 status=status.HTTP_400_BAD_REQUEST
+#             )
+
+#         return super().create(request, *args, **kwargs)
+
+#     def perform_create(self, serializer):
+#         user = serializer.save()
+#         user.is_active = False
+#         user.save()
+
+#         otp_kodu = generate_otp()
+#         OTP.objects.create(user=user, code=otp_kodu)
+#         send_otp_email(user.email, otp_kodu)
+
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
@@ -94,14 +129,19 @@ class RegisterView(generics.CreateAPIView):
         username = request.data.get("username")
         email = request.data.get("email")
 
-        # Aynı e-posta veya kullanıcı adı ile daha önce açılmış pasif hesapları bul ve tamamen sil
+        # Daha önce açılmış pasif hesapları temizle
         User.objects.filter(email=email, is_active=False).delete()
         User.objects.filter(username=username, is_active=False).delete()
 
-        # Eğer hala aktif (zaten onaylanmış) bir kullanıcı varsa hata döndür
-        if User.objects.filter(email=email, is_active=True).exists() or User.objects.filter(username=username, is_active=True).exists():
+        # Aktif kullanıcı varsa kayıt işlemini durdur
+        if (
+            User.objects.filter(email=email, is_active=True).exists()
+            or User.objects.filter(username=username, is_active=True).exists()
+        ):
             return Response(
-                {"error": "Bu kullanici adi veya e-posta zaten kullanimda ve aktif."},
+                {
+                    "error": "Bu kullanici adi veya e-posta zaten kullanimda ve aktif."
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -114,7 +154,16 @@ class RegisterView(generics.CreateAPIView):
 
         otp_kodu = generate_otp()
         OTP.objects.create(user=user, code=otp_kodu)
-        send_otp_email(user.email, otp_kodu)
+
+        try:
+            send_otp_email(user.email, otp_kodu)
+
+        except Exception:
+            logger.exception(
+                "OTP email sending failed. User ID: %s",
+                user.id
+            )
+            raise
 
 class UserProfileView(generics.RetrieveUpdateAPIView):
     serializer_class = UserProfileSerializer
