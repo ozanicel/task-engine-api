@@ -21,10 +21,8 @@ function resolveMediaUrl(picturePath) {
     return picturePath;
   }
 
-  const normalizedBase = (API_BASE_URL || "http://127.0.0.1:8000/api").replace(
-    /\/api\/?$/,
-    ""
-  );
+ const normalizedBase = API_BASE_URL.replace(/\/api\/?$/, "");
+ 
   const normalizedPath = picturePath.startsWith("/")
     ? picturePath
     : `/${picturePath}`;
