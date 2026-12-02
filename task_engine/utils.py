@@ -1,13 +1,14 @@
-import random
 import logging
+import random
 import requests
-from django.core.mail import send_mail
+from decouple import config
+
+logger = logging.getLogger(__name__)
+
 
 def generate_otp():
     return str(random.randint(100000, 999999))
 
-
-logger = logging.getLogger(__name__)
 
 def send_otp_email(email, otp_code):
     api_key = config("BREVO_API_KEY", default="")
